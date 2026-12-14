@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventory Admin | SmartBudget</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+.admin-panel{display:none}.admin-panel.active{display:block;animation:panelIn .22s ease}@keyframes panelIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.admin-theme .hero-banner{background:linear-gradient(110deg,#102b35 0%,#17656a 56%,#398d86 100%)}
+.admin-theme .hero-banner:before{background:linear-gradient(90deg,#102b35e8,#17656a66)}
+.admin-theme .side-link.active{background:linear-gradient(100deg,#1c9c9145,#72d2bd25);box-shadow:inset 2px 0 #70d9c6}
+.admin-theme .primary{background:linear-gradient(115deg,#147f7a,#35a99a)}
+.admin-theme .track i{background:linear-gradient(90deg,#168d89,#68c9b6)}
+.admin-theme .hero-button{color:#fff}
+.admin-tools{display:flex;gap:10px;flex-wrap:wrap}.admin-tools a{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:9px;background:#eef7f5;color:#176b67;font-size:11px;font-weight:800}
+.inventory-table table{min-width:760px}.inventory-table .stock-low{color:#b7791f;font-weight:800}.inventory-table .stock-zero{color:#c44d5d;font-weight:800}
+.admin-badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#edf8f3;color:#16815e;font-size:10px;font-weight:800}.admin-badge.low{background:#fff5e5;color:#a66a13}.admin-badge.zero{background:#fff0f1;color:#c44d5d}
+.admin-section-note{font-size:11px;color:#8792a7;margin-top:5px}.admin-user-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.admin-user-actions form{display:flex;gap:5px;align-items:center}.admin-user-actions input{max-width:125px;padding:7px;border:1px solid #d5dbea;border-radius:7px;font-size:10px}
+.admin-empty{padding:25px;text-align:center;color:#98a3b6}.admin-subnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.admin-subnav a{padding:8px 11px;border-radius:8px;background:#fff;border:1px solid #e6ebf2;color:#64748b;font-size:11px;font-weight:700}
+.admin-search{width:min(100%,310px);padding:10px 12px;border:1px solid #e2e8f0;border-radius:9px;font:inherit;font-size:11px;background:#fff;color:#334155}.admin-search:focus{outline:2px solid #b8e4dc;border-color:#35a99a}.admin-nav-hint{font-size:10px;color:#8b96a9;margin:0 0 18px}.admin-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:end;min-height:190px;padding:20px 8px 8px;border-bottom:1px solid #edf0f5}.admin-chart-col{display:flex;flex-direction:column;align-items:center;gap:8px;height:165px;justify-content:flex-end}.admin-chart-bar{width:min(42px,70%);min-height:4px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#46b8a7,#167f7a)}.admin-chart-col b{font-size:10px;color:#536078}.admin-chart-col small{font-size:9px;color:#98a3b6}.admin-report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.admin-report-card{padding:20px;border:1px solid #e9edf3;border-radius:13px;background:#fbfcfe}.admin-report-card h3{font:800 14px Manrope;margin:8px 0}.admin-report-card p{font-size:11px;color:#8390a5;line-height:1.6}.admin-report-card a{display:inline-flex;margin-top:8px;padding:9px 12px;border-radius:8px;background:#e9f7f4;color:#16766f;font-size:11px;font-weight:800}
+@media(max-width:700px){.admin-tools a{flex:1;justify-content:center}.admin-user-actions form{width:100%}.admin-report-grid{grid-template-columns:1fr}.admin-chart{gap:5px}.admin-chart-col{height:145px}}
+@media(max-width:700px){.admin-tools a{flex:1;justify-content:center}.admin-user-actions form{width:100%}}
+</style>
+</head>
+<body class="app-page admin-theme">
+<div class="app-shell">
+<aside class="sidebar">
+ <a class="brand" href="{{ url_for('admin_dashboard') }}">Smart<span>Budget</span><i>✦</i></a>
+ <div class="side-caption">INVENTORY ADMIN</div>
+ <a class="side-link active" href="#overview" data-panel="overview">◈ <span>Overview</span></a>
+ <a class="side-link" href="#inventory" data-panel="inventory">▦ <span>All inventory</span></a>
+ <a class="side-link" href="#movements" data-panel="movements">⇧ <span>Stock movements</span></a>
+ <a class="side-link" href="#users" data-panel="users">♙ <span>Users & businesses</span></a>
+ <a class="side-link" href="#analytics" data-panel="analytics">▥ <span>Analytics</span></a>
+ <a class="side-link" href="#reports" data-panel="reports">⇩ <span>Reports</span></a>
+ <a class="side-link" href="#activity" data-panel="activity">◷ <span>Activity logs</span></a>
+ <div class="side-bottom"><div class="profile-mini"><div class="avatar">A</div><div><b>{{ session.username }}</b><small>Inventory administrator</small></div></div><a class="side-link logout" href="{{ url_for('logout') }}">↪ <span>Log out</span></a></div>
+</aside>
+<main class="content">
+<header class="topbar"><div><div class="eyebrow">INVENTORY CONTROL / ADMIN</div><h1>Inventory overview <span class="wave">✦</span></h1><p class="muted">Monitor products, stock levels and stock movements across all user accounts.</p></div><div class="top-actions"><span class="status-pill"><i></i> Inventory system</span><div class="avatar large">A</div></div></header>
+{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+<section id="overview" class="admin-panel active">
+<section id="overview-hero" class="hero-banner"><div class="hero-copy"><div class="eyebrow light">SMARTBUDGET INVENTORY MANAGEMENT</div><h2>One view of every<br>stock room.</h2><p>Track inventory value, identify low-stock products and review stock leaving the system.</p><a class="hero-button" href="#inventory" data-panel="inventory">Review inventory <b>↗</b></a></div><div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div><div class="hero-art">▦</div><div class="hero-footnote">LIVE DATABASE OVERVIEW <span>•</span> {{ users|length }} ACCOUNTS</div></section>
+<section class="metric-grid">
+ <article class="metric-card"><div class="metric-top"><span>Products registered</span><span class="metric-icon blue">▦</span></div><strong>{{ inventory_stats.product_count or 0 }}</strong><small>Across all user inventories</small></article>
+ <article class="metric-card"><div class="metric-top"><span>Units currently in stock</span><span class="metric-icon green">▤</span></div><strong>{{ '{:,}'.format(inventory_stats.stock_units|int) }}</strong><small>Available quantity combined</small></article>
+ <article class="metric-card"><div class="metric-top"><span>Inventory cost value</span><span class="metric-icon purple">TSh</span></div><strong>TSh {{ '{:,.0f}'.format(inventory_stats.stock_value|float) }}</strong><small>Quantity × buying price</small></article>
+ <article class="metric-card"><div class="metric-top"><span>Units moved out</span><span class="metric-icon red">⇧</span></div><strong>{{ '{:,}'.format(movement_stats.units_out|int) }}</strong><small>{{ movement_stats.movement_count or 0 }} movement records</small></article>
+</section>
+<section class="metric-grid">
+ <article class="metric-card"><div class="metric-top"><span>Low-stock products</span><span class="metric-icon purple">!</span></div><strong>{{ inventory_stats.low_stock_count or 0 }}</strong><small>Five units or fewer, including zero</small></article>
+ <article class="metric-card"><div class="metric-top"><span>Out of stock</span><span class="metric-icon red">−</span></div><strong>{{ inventory_stats.out_of_stock_count or 0 }}</strong><small>Products with zero quantity</small></article>
+ <article class="metric-card"><div class="metric-top"><span>Sales value recorded</span><span class="metric-icon green">↗</span></div><strong>TSh {{ '{:,.0f}'.format(movement_stats.sales_value|float) }}</strong><small>Sale movements only</small></article>
+ <article class="metric-card"><div class="metric-top"><span>Registered accounts</span><span class="metric-icon blue">♙</span></div><strong>{{ users|length }}</strong><small>Users and administrators</small></article>
+</section>
+</section>
+<div class="admin-nav-hint">Choose a section from the left menu. Only the selected section is displayed.</div>
+<div class="admin-subnav"><a href="#inventory" data-panel="inventory">Inventory list ↗</a><a href="#movements" data-panel="movements">Stock movements ↗</a><a href="#users" data-panel="users">Manage accounts ↗</a></div>
+<section id="inventory" class="surface inventory-table admin-panel">
+ <div class="section-head"><div><div class="eyebrow">GLOBAL STOCK REGISTER</div><h2>All user inventory</h2><p class="muted">A read-only overview of products saved by every account.</p></div><div><input class="admin-search" id="inventorySearch" placeholder="Search product or owner..."><span class="count-pill">{{ inventory_items|length }} shown</span></div></div>
+ <div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>OWNER</th><th>QUANTITY</th><th>BUYING PRICE</th><th>SELLING PRICE</th><th>STOCK COST VALUE</th><th>STATUS</th></tr></thead><tbody>
+ {% for item in inventory_items %}<tr><td><b>{{ item.product_name }}</b><small style="display:block;color:#98a3b6">Product #{{ item.product_id }}</small></td><td>{{ item.username or 'Account removed' }} <small style="display:block;color:#98a3b6">User #{{ item.user_id }}</small></td><td><b>{{ item.quantity }}</b></td><td>TSh {{ '{:,.2f}'.format(item.buying_price|float) }}</td><td>TSh {{ '{:,.2f}'.format(item.selling_price|float) }}</td><td>TSh {{ '{:,.2f}'.format((item.quantity|float)*(item.buying_price|float)) }}</td><td>{% if item.quantity|int == 0 %}<span class="admin-badge zero">Out of stock</span>{% elif item.quantity|int <= 5 %}<span class="admin-badge low">Low stock</span>{% else %}<span class="admin-badge">In stock</span>{% endif %}</td></tr>
+ {% else %}<tr><td colspan="7" class="admin-empty">No inventory products have been added yet.</td></tr>{% endfor %}
+ </tbody></table></div><p class="admin-section-note">Showing up to 150 products. Inventory cost value uses the current buying price stored for each product.</p>
+</section>
+<section id="movements" class="surface inventory-table admin-panel">
+ <div class="section-head"><div><div class="eyebrow">INVENTORY ACTIVITY</div><h2>Recent stock movements</h2><p class="muted">Latest stock-out activity across all user accounts.</p></div><div><input class="admin-search" id="movementSearch" placeholder="Search account, product or reason..."><span class="count-pill">Latest 30</span></div></div>
+ <div class="table-wrap"><table><thead><tr><th>DATE</th><th>ACCOUNT</th><th>PRODUCT</th><th>REASON</th><th>QUANTITY OUT</th><th>UNIT PRICE</th><th>SALES VALUE</th></tr></thead><tbody>
+ {% for row in recent_movements %}<tr><td>{{ row.movement_date }}</td><td>{{ row.username or 'Account removed' }}</td><td>{{ row.product_name }}</td><td>{{ row.reason }}</td><td>{{ row.quantity_out }}</td><td>{% if row.reason == 'Sale' %}TSh {{ '{:,.2f}'.format(row.unit_price|float) }}{% else %}—{% endif %}</td><td>{% if row.reason == 'Sale' %}TSh {{ '{:,.2f}'.format((row.unit_price|float)*(row.quantity_out|int)) }}{% else %}—{% endif %}</td></tr>
+ {% else %}<tr><td colspan="7" class="admin-empty">No stock movements recorded yet.</td></tr>{% endfor %}
+ </tbody></table></div>
+</section>
+<section id="users" class="surface admin-panel">
+ <div class="section-head"><div><div class="eyebrow">ACCOUNT ADMINISTRATION</div><h2>Users & business accounts</h2><p class="muted">Manage account access. Each user’s inventory remains associated with their account.</p></div><div><input class="admin-search" id="userSearch" placeholder="Search username or role..."><span class="count-pill">{{ users|length }} accounts</span></div></div>
+ <div class="table-wrap"><table><thead><tr><th>ACCOUNT</th><th>ROLE</th><th>CREATED</th><th>ACCOUNT ACTIONS</th></tr></thead><tbody>
+ {% for u in users %}<tr><td><div class="user-cell"><div class="avatar">{{ u.username[0]|upper }}</div><div><b>{{ u.username }}</b><small>ID #{{ u.user_id }}</small></div></div></td><td><span class="role {{ 'admin-role' if u.role=='admin' else '' }}">{{ u.role }}</span></td><td>{{ u.created_at or '—' }}</td><td><div class="admin-user-actions"><button class="mini-btn" type="button" onclick="openEdit({{ u.user_id }}, {{ u.username|tojson }}, {{ u.role|tojson }})">Edit account</button><form method="POST" action="{{ url_for('reset_user_password', user_id=u.user_id) }}" onsubmit="return confirm('Reset this account password?')"><input type="password" name="new_password" minlength="6" placeholder="New password" required><button class="mini-btn" type="submit">Reset password</button></form>{% if u.user_id != session.user_id and u.role != 'admin' %}<form method="POST" action="{{ url_for('admin_delete_user', user_id=u.user_id) }}" onsubmit="return confirm('Delete this account and all its inventory and movement records? This cannot be undone.')"><button class="mini-btn danger" type="submit">Delete account</button></form>{% else %}<span class="muted tiny">Protected account</span>{% endif %}</div></td></tr>
+ {% else %}<tr><td colspan="4" class="admin-empty">No user accounts found.</td></tr>{% endfor %}
+ </tbody></table></div>
+</section>
+<section id="analytics" class="surface admin-panel">
+ <div class="section-head"><div><div class="eyebrow">PLATFORM PERFORMANCE</div><h2>Inventory analytics</h2><p class="muted">Recent stock-out activity and the largest current inventory values.</p></div><span class="count-pill">Live database</span></div>
+ <h3 style="font:800 13px Manrope;color:#334155;margin:18px 0 4px">Monthly stock movement</h3>
+ {% set max_units = monthly_stats|map(attribute='units_out')|map('int')|max if monthly_stats else 0 %}
+ {% if monthly_stats %}<div class="admin-chart">{% for month in monthly_stats %}<div class="admin-chart-col"><b>{{ '{:,}'.format(month.units_out|int) }}</b><div class="admin-chart-bar" style="height:{{ (month.units_out|float / max_units * 100) if max_units else 4 }}%" title="{{ month.units_out }} units moved out"></div><small>{{ month.month_label }}</small></div>{% endfor %}</div>{% else %}<p class="admin-empty">There is not enough movement history to display a monthly chart yet.</p>{% endif %}
+ <div class="two-col" style="margin-top:20px"><div class="surface" style="margin:0"><h3 style="font:800 13px Manrope">Top inventory by cost value</h3><div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>OWNER</th><th>QUANTITY</th><th>VALUE</th></tr></thead><tbody>{% for item in top_inventory %}<tr><td>{{ item.product_name }}</td><td>{{ item.username or 'Removed' }}</td><td>{{ item.quantity }}</td><td>TSh {{ '{:,.0f}'.format(item.stock_value|float) }}</td></tr>{% else %}<tr><td colspan="4" class="admin-empty">No products available.</td></tr>{% endfor %}</tbody></table></div></div><div class="surface" style="margin:0"><h3 style="font:800 13px Manrope">What these numbers mean</h3><p class="muted" style="font-size:11px;line-height:1.7">Stock movement counts all recorded reasons, including sales, damaged items and internal use. Sales value includes only movements marked Sale. Inventory cost value is the current quantity multiplied by the stored buying price; it is not a profit calculation.</p><p class="muted" style="font-size:11px;line-height:1.7">The chart shows the last six calendar months with recorded stock-out activity.</p></div></div>
+</section>
+<section id="reports" class="surface admin-panel">
+ <div class="section-head"><div><div class="eyebrow">DOWNLOAD CENTER</div><h2>Admin reports</h2><p class="muted">Export platform-wide inventory information for review and record keeping.</p></div><span class="count-pill">CSV / PDF</span></div>
+ <div class="admin-report-grid"><article class="admin-report-card"><div class="metric-icon blue">CSV</div><h3>All inventory spreadsheet</h3><p>Export every account's products, quantities, buying prices, selling prices and stock cost values. Open the CSV in Excel or import it into a spreadsheet.</p><a href="{{ url_for('download_admin_inventory_csv') }}">Download inventory CSV ↗</a></article><article class="admin-report-card"><div class="metric-icon purple">LOG</div><h3>Administrator activity history</h3><p>Review account updates, password resets and deletions with timestamps in the Activity Logs section.</p><a href="#activity" data-panel="activity">View activity logs ↗</a></article></div>
+</section>
+<section id="activity" class="surface admin-panel">
+ <div class="section-head"><div><div class="eyebrow">ADMIN SECURITY & ACCOUNTABILITY</div><h2>Administrator activity logs</h2><p class="muted">Recent account-management actions performed by administrators.</p></div><span class="count-pill">Latest 100</span></div>
+ <div class="table-wrap"><table><thead><tr><th>DATE & TIME</th><th>ADMIN</th><th>ACTION</th><th>TARGET USER</th><th>DETAILS</th></tr></thead><tbody>{% for log in activity_logs %}<tr><td>{{ log.created_at }}</td><td>{{ log.admin_username or 'Admin account removed' }}</td><td><span class="admin-badge">{{ log.action_name }}</span></td><td>{% if log.target_user_id %}#{{ log.target_user_id }}{% else %}—{% endif %}</td><td>{{ log.details }}</td></tr>{% else %}<tr><td colspan="5" class="admin-empty">No administrator actions have been logged yet. New account changes will appear here.</td></tr>{% endfor %}</tbody></table></div>
+ <p class="admin-section-note">Logs are stored in the database and show account updates, password resets and account deletions.</p>
+</section>
+</main></div>
+<div class="modal" id="editModal"><div class="modal-card"><button class="modal-close" type="button" onclick="closeEdit()">×</button><div class="eyebrow">ACCOUNT SETTINGS</div><h2>Update account</h2><form id="editForm" method="POST"><label>Username</label><input id="editUsername" name="username" required><label>Role</label><select id="editRole" name="role"><option value="user">User</option><option value="admin">Admin</option></select><label>New password <span class="muted">(leave blank to keep current)</span></label><input type="password" name="password" minlength="6" placeholder="Optional new password"><button class="primary full" type="submit">Save changes</button></form></div></div>
+<script>
+function openEdit(id,username,role){document.getElementById('editForm').action='/admin/users/'+id+'/update';document.getElementById('editUsername').value=username;document.getElementById('editRole').value=role;document.getElementById('editModal').classList.add('show')}
+function closeEdit(){document.getElementById('editModal').classList.remove('show')}
+document.getElementById('editModal').addEventListener('click',e=>{if(e.target.id==='editModal')closeEdit()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEdit()});
+function showPanel(name){document.querySelectorAll('.admin-panel').forEach(panel=>panel.classList.toggle('active',panel.id===name));document.querySelectorAll('[data-panel]').forEach(link=>link.classList.toggle('active',link.dataset.panel===name));history.replaceState(null,'','#'+name);window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-panel]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();showPanel(link.dataset.panel)}));
+const panelFromHash=location.hash.replace('#','');if(['overview','inventory','movements','users','analytics','reports','activity'].includes(panelFromHash))showPanel(panelFromHash);
+function filterRows(inputId,tableId){const input=document.getElementById(inputId);if(!input)return;input.addEventListener('input',()=>{const term=input.value.toLowerCase();document.querySelectorAll('#'+tableId+' tbody tr').forEach(row=>{row.style.display=row.innerText.toLowerCase().includes(term)?'':'none'})})}
+filterRows('inventorySearch','inventory');filterRows('movementSearch','movements');filterRows('userSearch','users');
+</script>
+</body></html>
