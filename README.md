@@ -1,3 +1,7 @@
+<img width="1366" height="768" alt="Screenshot (8)" src="https://github.com/user-attachments/assets/abb471ab-9c0b-452a-88aa-c9d243242cba" />
+
+<img width="1366" height="768" alt="Screenshot (15)" src="https://github.com/user-attachments/assets/785ee97a-3ab6-4d12-a51e-d6a963e815ea" />
+
 # SmartBudget Inventory Management System
 
 A web-based inventory management application built with **Python, Flask, and MySQL**. It provides separate user and administrator dashboards for tracking stock, stock movements, and inventory performance.
