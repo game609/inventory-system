@@ -1,5 +1,5 @@
 Flask
-mysql-connector-python
+psycopg[binary]
 Werkzeug
 reportlab
 openpyxl
