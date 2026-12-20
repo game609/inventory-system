@@ -11,7 +11,7 @@ from datetime import datetime
 from collections import defaultdict
 
 app = Flask(__name__)
-app.secret_key = os.getenv("SMARTBUDGET_SECRET", "change-this-secret-before-deployment")
+app.secret_key = os.getenv("SMARTBUDGET_SECRET") or os.urandom(32)
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "receipts")
